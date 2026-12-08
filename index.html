@@ -26,6 +26,12 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .12s; }
   button.jeu:active { transform: scale(.95); }
   button.jeu small { font-size: .45em; font-weight: 600; opacity: .6; letter-spacing: .1em; }
+  #acc { gap: 4vh; }
+  button.jeu.officiel { width: clamp(240px, 56vmin, 420px); height: clamp(96px, 24vmin, 170px); font-size: clamp(26px, 7vmin, 48px);
+    border: 3px solid #ffb45c; background: linear-gradient(160deg, #b33a2a, #5a1d14); box-shadow: 0 0 34px rgba(255,150,70,.45), 0 10px 30px rgba(0,0,0,.6); }
+  button.jeu.officiel small { opacity: .9; }
+  .choix button.jeu { width: clamp(100px, 21vmin, 170px); height: clamp(62px, 15vmin, 110px); font-size: clamp(16px, 4vmin, 26px); border-radius: 16px; opacity: .8; }
+  .choix { gap: 2.5vmin; }
   #barre { width: min(60vw, 420px); height: 8px; border-radius: 8px; background: rgba(255,255,255,.08); overflow: hidden; display: none; }
   #barre div { height: 100%; width: 0; background: linear-gradient(90deg, #b33a2a, #ffb45c); transition: width .15s; }
   #msg { min-height: 1.2em; font-size: clamp(14px, 3.4vmin, 20px); opacity: .75; text-align: center; padding: 0 6vw; }
@@ -34,6 +40,7 @@
 <body>
 <div id="acc">
   <h1>Zombie <span>route</span></h1>
+  <button class="jeu officiel" data-f="dc.bin" title="Version officielle – 3D dessins complet">JOUER<small>VERSION OFFICIELLE</small></button>
   <div class="choix" id="choix">
     <button class="jeu" data-f="a.bin">2D<small>ESSAI</small></button>
     <button class="jeu" data-f="b.bin">3D<small>ESSAI</small></button>
@@ -49,7 +56,7 @@
 (function () {
   var msg = document.getElementById('msg'), barre = document.getElementById('barre'), choix = document.getElementById('choix');
   var k = (location.hash || '').slice(1);
-  if (!k || !window.crypto || !crypto.subtle) { choix.style.display = 'none'; msg.textContent = 'Lien incomplet.'; return; }
+  if (!k || !window.crypto || !crypto.subtle) { choix.style.display = 'none'; document.querySelector('button.officiel').style.display = 'none'; msg.textContent = 'Lien incomplet.'; return; }
   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function charger(f) {
     return fetch(f, { cache: 'no-cache' }).then(function (r) {
@@ -68,9 +75,9 @@
   }
   function script(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('script')); }; document.body.appendChild(s); }); }
   var enCours = false;
-  choix.addEventListener('click', function (e) {
+  document.getElementById('acc').addEventListener('click', function (e) {
     var bt = e.target.closest('button.jeu'); if (!bt || enCours) return; enCours = true;
-    choix.style.display = 'none'; barre.style.display = 'block'; msg.textContent = 'Chargement…';
+    choix.style.display = 'none'; document.querySelector('button.officiel').style.display = 'none'; barre.style.display = 'block'; msg.textContent = 'Chargement…';
     var cle;
     crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']).then(function (c) { cle = c; return charger(bt.dataset.f); })
     .then(function (buf) { msg.textContent = 'Préparation…'; return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, cle, new Uint8Array(buf, 12)); })
@@ -86,7 +93,7 @@
       ['gesturestart', 'gesturechange', 'gestureend', 'touchmove', 'dblclick'].forEach(function (t) { document.addEventListener(t, n2, { passive: false }); });
       return man.scripts.reduce(function (p, s) { return p.then(function () { return script(url(s)); }); }, Promise.resolve());
     })
-    .catch(function (err) { enCours = false; barre.style.display = 'none'; choix.style.display = ''; msg.textContent = 'Oups, le chargement a échoué. Réessaie.'; if (window.console) console.error(err); });
+    .catch(function (err) { enCours = false; barre.style.display = 'none'; choix.style.display = ''; document.querySelector('button.officiel').style.display = ''; msg.textContent = 'Oups, le chargement a échoué. Réessaie.'; if (window.console) console.error(err); });
   });
 })();
 </script>

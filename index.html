@@ -30,8 +30,9 @@
   button.jeu.officiel { width: clamp(240px, 56vmin, 420px); height: clamp(96px, 24vmin, 170px); font-size: clamp(26px, 7vmin, 48px);
     border: 3px solid #ffb45c; background: linear-gradient(160deg, #b33a2a, #5a1d14); box-shadow: 0 0 34px rgba(255,150,70,.45), 0 10px 30px rgba(0,0,0,.6); }
   button.jeu.officiel small { opacity: .9; }
-  .choix button.jeu { width: clamp(100px, 21vmin, 170px); height: clamp(62px, 15vmin, 110px); font-size: clamp(16px, 4vmin, 26px); border-radius: 16px; opacity: .8; }
-  .choix { gap: 2.5vmin; }
+  .choix button.jeu.officiel { width: clamp(200px, 40vmin, 320px); }
+  button.jeu:focus-visible { outline: 3px solid #fff3d6; outline-offset: 4px; }
+  .choix-titre { margin: -2vh 0 0; font-size: clamp(14px, 3.4vmin, 20px); letter-spacing: .14em; opacity: .7; text-transform: uppercase; }
   #barre { width: min(60vw, 420px); height: 8px; border-radius: 8px; background: rgba(255,255,255,.08); overflow: hidden; display: none; }
   #barre div { height: 100%; width: 0; background: linear-gradient(90deg, #b33a2a, #ffb45c); transition: width .15s; }
   #msg { min-height: 1.2em; font-size: clamp(14px, 3.4vmin, 20px); opacity: .75; text-align: center; padding: 0 6vw; }
@@ -40,23 +41,19 @@
 <body>
 <div id="acc">
   <h1>Zombie <span>route</span></h1>
-  <button class="jeu officiel" data-f="dc.bin" title="Version officielle – 3D dessins complet">JOUER<small>VERSION OFFICIELLE</small></button>
+  <p class="choix-titre" id="choixTitre">Choisis ton perso</p>
   <div class="choix" id="choix">
-    <button class="jeu" data-f="a.bin">2D<small>ESSAI</small></button>
-    <button class="jeu" data-f="b.bin">3D<small>ESSAI</small></button>
-    <button class="jeu" data-f="c.bin">3D<small>PEINTE</small></button>
-    <button class="jeu" data-f="d.bin">3D<small>DESSINS</small></button>
-    <button class="jeu" data-f="dp.bin" title="3D dessins – déplacement">3D<small>DESSINS – DÉPLACEMENT</small></button>
-    <button class="jeu" data-f="db.bin" title="3D dessins – décors en blocs">3D<small>DESSINS – DÉCORS EN BLOCS</small></button>
+    <button class="jeu officiel" data-f="dc.bin" data-perso="2d" title="Perso dessiné, marche 8 images (touche 1)">PERSO 2D<small>DESSINÉ · TOUCHE 1</small></button>
+    <button class="jeu officiel" data-f="dc.bin" data-perso="blocs" title="Perso en blocs 3D (touche 2)">PERSO 3D<small>EN BLOCS · TOUCHE 2</small></button>
   </div>
   <div id="barre"><div></div></div>
   <div id="msg"></div>
 </div>
 <script>
 (function () {
-  var msg = document.getElementById('msg'), barre = document.getElementById('barre'), choix = document.getElementById('choix');
+  var msg = document.getElementById('msg'), barre = document.getElementById('barre'), choix = document.getElementById('choix'), ct = document.getElementById('choixTitre');
   var k = (location.hash || '').slice(1);
-  if (!k || !window.crypto || !crypto.subtle) { choix.style.display = 'none'; document.querySelector('button.officiel').style.display = 'none'; msg.textContent = 'Lien incomplet.'; return; }
+  if (!k || !window.crypto || !crypto.subtle) { choix.style.display = 'none'; ct.style.display = 'none'; msg.textContent = 'Lien incomplet.'; return; }
   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function charger(f) {
     return fetch(f, { cache: 'no-cache' }).then(function (r) {
@@ -75,9 +72,21 @@
   }
   function script(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('script')); }; document.body.appendChild(s); }); }
   var enCours = false;
+  var bts = [].slice.call(document.querySelectorAll('#choix button.jeu'));
+  if (bts[1]) bts[1].focus();
+  function clavier(e) {
+    if (enCours || window.ZR_PERSO) { document.removeEventListener('keydown', clavier); return; }
+    if (e.key === '1' || e.key === '&') { bts[0].click(); return; }
+    if (e.key === '2' || e.key === 'é') { bts[1].click(); return; }
+    var i = bts.indexOf(document.activeElement);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'q' || e.key === 'a') { bts[0].focus(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd') { bts[1].focus(); e.preventDefault(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && i < 0) { bts[1].click(); e.preventDefault(); }
+  }
+  document.addEventListener('keydown', clavier);
   document.getElementById('acc').addEventListener('click', function (e) {
     var bt = e.target.closest('button.jeu'); if (!bt || enCours) return; enCours = true;
-    choix.style.display = 'none'; document.querySelector('button.officiel').style.display = 'none'; barre.style.display = 'block'; msg.textContent = 'Chargement…';
+    choix.style.display = 'none'; ct.style.display = 'none'; barre.style.display = 'block'; window.ZR_PERSO = bt.dataset.perso === '2d' ? '2d' : 'blocs'; msg.textContent = 'Chargement…';
     var cle;
     crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']).then(function (c) { cle = c; return charger(bt.dataset.f); })
     .then(function (buf) { msg.textContent = 'Préparation…'; return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, cle, new Uint8Array(buf, 12)); })
@@ -93,7 +102,7 @@
       ['gesturestart', 'gesturechange', 'gestureend', 'touchmove', 'dblclick'].forEach(function (t) { document.addEventListener(t, n2, { passive: false }); });
       return man.scripts.reduce(function (p, s) { return p.then(function () { return script(url(s)); }); }, Promise.resolve());
     })
-    .catch(function (err) { enCours = false; barre.style.display = 'none'; choix.style.display = ''; document.querySelector('button.officiel').style.display = ''; msg.textContent = 'Oups, le chargement a échoué. Réessaie.'; if (window.console) console.error(err); });
+    .catch(function (err) { enCours = false; barre.style.display = 'none'; choix.style.display = ''; ct.style.display = ''; msg.textContent = 'Oups, le chargement a échoué. Réessaie.'; if (window.console) console.error(err); });
   });
 })();
 </script>

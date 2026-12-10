@@ -31,6 +31,9 @@
     border: 3px solid #ffb45c; background: linear-gradient(160deg, #b33a2a, #5a1d14); box-shadow: 0 0 34px rgba(255,150,70,.45), 0 10px 30px rgba(0,0,0,.6); }
   button.jeu.officiel small { opacity: .9; }
   .choix button.jeu.officiel { width: clamp(200px, 40vmin, 320px); }
+  a#complet { position: relative; display: flex; align-items: center; justify-content: center; min-width: clamp(240px, 60vmin, 440px); height: clamp(56px, 15vmin, 92px); border-radius: 22px;
+    text-decoration: none; color: #1a120a; font-size: clamp(22px, 6vmin, 40px); font-weight: 800; letter-spacing: .08em; background: linear-gradient(160deg, #ffd08a, #e08a35); box-shadow: 0 0 34px rgba(255,170,80,.5), 0 10px 30px rgba(0,0,0,.6); }
+  a#complet:active { transform: scale(.96); }
   button.jeu:focus-visible { outline: 3px solid #fff3d6; outline-offset: 4px; }
   .choix-titre { margin: -2vh 0 0; font-size: clamp(14px, 3.4vmin, 20px); letter-spacing: .14em; opacity: .7; text-transform: uppercase; }
   #barre { width: min(60vw, 420px); height: 8px; border-radius: 8px; background: rgba(255,255,255,.08); overflow: hidden; display: none; }
@@ -41,6 +44,7 @@
 <body>
 <div id="acc">
   <h1>Zombie <span>route</span></h1>
+  <a id="complet" href="https://baptistedezzole-hash.github.io/zombie-route/">JEU COMPLET</a>
   <p class="choix-titre" id="choixTitre">Choisis ton perso</p>
   <div class="choix" id="choix">
     <button class="jeu officiel" data-f="dc.bin" data-perso="2d" title="Perso dessiné, marche 8 images (touche 1)">PERSO 2D<small>DESSINÉ · TOUCHE 1</small></button>
@@ -81,7 +85,7 @@
     var i = bts.indexOf(document.activeElement);
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'q' || e.key === 'a') { bts[0].focus(); e.preventDefault(); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd') { bts[1].focus(); e.preventDefault(); }
-    else if ((e.key === 'Enter' || e.key === ' ') && i < 0) { bts[1].click(); e.preventDefault(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && i < 0 && document.activeElement.id !== 'complet') { bts[1].click(); e.preventDefault(); }
   }
   document.addEventListener('keydown', clavier);
   document.getElementById('acc').addEventListener('click', function (e) {
